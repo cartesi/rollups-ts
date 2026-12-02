@@ -64,17 +64,19 @@ export const maxBatchSize = 100;
  * the effective `limit` of every list entry in it. This bounds a batch's
  * row-fetch work to that of one maximal list request.
  *
- * Each entry counts as {@link defaultListLimit} when its limit is omitted or
- * zero, and is capped at this value when higher. A total above it rejects the
- * entire batch with `errorCodes.batchListItemLimitExceeded` before any entry
- * runs.
+ * It is also the most a single list request returns: the node clamps a higher
+ * `limit` to this value without an error, and `pagination.limit` in the
+ * response reports the value used. In a batch, each entry counts as
+ * {@link defaultListLimit} when its limit is omitted or zero, and as this value
+ * when higher. A total above it rejects the entire batch with
+ * `errorCodes.batchListItemLimitExceeded` before any entry runs.
  *
  * It bounds row-fetch work only: neither the `COUNT` queries behind
  * `pagination` nor offset traversal is metered, so a deep `offset` over a broad
  * filter can still make the database scan and discard rows before the requested
  * page. Broad or unnecessary list filters are worth avoiding regardless.
  */
-export const maxBatchListWork = 10_000;
+export const maxBatchListWork = 2_000;
 
 /** Limit a list entry counts as when it omits one, or passes zero. */
 export const defaultListLimit = 50;

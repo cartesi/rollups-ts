@@ -126,7 +126,7 @@ Two budgets apply beyond the entry count.
 
 A 10 MB response-size budget applies per HTTP request, cumulatively across a batch. An entry whose response would exceed the remaining budget is discarded without consuming it and gets `-31003`; the budget is then *closed*, so every later entry gets `-31003` too, even one that would still have fit. Affected entries can be retried individually or in a smaller batch.
 
-A list-work budget bounds a batch's row-fetch work to that of one maximal list request. Before dispatching anything, the node sums the effective `limit` of every list entry — counting an omitted or zero limit as `defaultListLimit` (50) and capping each entry at `maxBatchListWork` (10 000). A total above `maxBatchListWork` rejects the whole batch with a single `-31004` and dispatches nothing. `-31004` is a batch-level error raised before dispatch, so it is not attributed to any one method.
+A list-work budget bounds a batch's row-fetch work to that of one maximal list request. Before dispatching anything, the node sums the effective `limit` of every list entry — counting an omitted or zero limit as `defaultListLimit` (50) and capping each entry at `maxBatchListWork` (2 000). A total above `maxBatchListWork` rejects the whole batch with a single `-31004` and dispatches nothing. `-31004` is a batch-level error raised before dispatch, so it is not attributed to any one method.
 
 The budget bounds row-fetch work only. Neither the `COUNT` queries behind `pagination` nor offset traversal is metered, so a deep `offset` over a broad filter can still make the database scan and discard rows before the requested page. Broad list filters are worth avoiding regardless. `offset` itself is bounded to a signed 64-bit integer.
 
@@ -136,6 +136,7 @@ Because execution is sequential and bounded by the node's time limit, heavy list
 
 All the list methods, [cartesi_listApplications](/rpc/cartesi_listApplications), [cartesi_listEpochs](/rpc/cartesi_listEpochs), [cartesi_listInputs](/rpc/cartesi_listInputs), [cartesi_listOutputs](/rpc/cartesi_listOutputs) and [cartesi_listReports](/rpc/cartesi_listReports), are paginated.
 They all receive a `limit` and an `offset` number param in the request, and return a `pagination` object in the return, in addition to a `data` array of entity objects.
+`limit` is capped at `maxBatchListWork` (2 000): a higher value is clamped without an error, and `pagination.limit` reports the value the node used.
 
 The methods listing entities indexed by a sequential number — epochs, inputs, outputs and reports — additionally accept `from` and `to`, an inclusive range on that index.
 
