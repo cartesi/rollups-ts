@@ -1,5 +1,13 @@
 # @cartesi/react
 
+## 2.0.0-beta.1
+
+### Patch Changes
+
+- 5741cf7: start the beta prerelease series, published under the `beta` npm tag
+- Updated dependencies [5741cf7]
+  - @cartesi/client@2.0.0-beta.1
+
 ## 2.0.0-alpha.46
 
 ### Major Changes

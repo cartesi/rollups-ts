@@ -1,5 +1,11 @@
 # @cartesi/wagmi-plugin
 
+## 1.0.0-beta.1
+
+### Patch Changes
+
+- 5741cf7: start the beta prerelease series, published under the `beta` npm tag
+
 ## 1.0.0-alpha.10
 
 ### Minor Changes
