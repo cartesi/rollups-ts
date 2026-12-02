@@ -16,7 +16,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /work
 COPY . .
 
-RUN make -C deps/machine-guest-tools/sys-utils/libcmt libcmt TOOLCHAIN_PREFIX=riscv64-linux-gnu-
+RUN make -C deps/machine-guest-tools/sys-utils/libcmt libcmt TOOLCHAIN_PREFIX=riscv64-linux-gnu- \
+        CC="riscv64-linux-gnu-gcc -march=rv64gc -mabi=lp64d"
 
 # The dependencies use pnpm's `catalog:` protocol, which npm cannot resolve
 # (and the catalog lives in the workspace root, outside this build context):
@@ -29,7 +30,8 @@ ENV CC=riscv64-linux-gnu-gcc \
     CXX=riscv64-linux-gnu-g++ \
     LIBCMT_LIB=/work/deps/machine-guest-tools/sys-utils/libcmt/build/riscv64/libcmt.a
 
-RUN npx prebuildify --napi --strip --strip-bin riscv64-linux-gnu-strip --platform linux --arch riscv64
+RUN npx prebuildify --napi --strip --strip-bin riscv64-linux-gnu-strip --platform linux --arch riscv64 \
+    && scripts/check-riscv64-isa.sh prebuilds/linux-riscv64/*.node
 
 FROM scratch AS export
 COPY --from=build /work/prebuilds /
