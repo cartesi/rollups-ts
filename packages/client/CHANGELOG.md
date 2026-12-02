@@ -1,5 +1,14 @@
 # @cartesi/client
 
+## 2.0.0-beta.1
+
+### Patch Changes
+
+- 5741cf7: start the beta prerelease series, published under the `beta` npm tag
+- Updated dependencies [5741cf7]
+- Updated dependencies [2df17eb]
+  - @cartesi/rpc@2.0.0-beta.1
+
 ## 2.0.0-alpha.42
 
 ### Major Changes

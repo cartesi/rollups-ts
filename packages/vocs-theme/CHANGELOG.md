@@ -1,5 +1,13 @@
 # @cartesi/vocs-theme
 
+## 0.1.0-beta.1
+
+### Patch Changes
+
+- 5741cf7: start the beta prerelease series, published under the `beta` npm tag
+- Updated dependencies [5741cf7]
+  - @cartesi/brand@0.1.0-beta.1
+
 ## 0.1.0-alpha.0
 
 ### Minor Changes

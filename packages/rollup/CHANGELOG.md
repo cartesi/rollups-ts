@@ -1,5 +1,30 @@
 # @cartesi/rollup
 
+## 1.0.0-beta.1
+
+### Patch Changes
+
+- 5741cf7: start the beta prerelease series, published under the `beta` npm tag
+- 4c2f32a: Stop shipping a darwin-x64 prebuild. On an Intel Mac the addon is compiled at
+  install from the libcmt sources in the tarball, which needs a C/C++ toolchain
+  and Python (node-gyp), as on any other platform without a prebuild.
+- 25c38a8: Build libcmt from machine-guest-tools 0.18.1, the release cartesi-machine 0.23
+  pins.
+  
+  Its input decoder now bounds-checks the payload offset of an advance. In
+  0.18.0 an offset near 2^64 wrapped the pointer to before the input buffer, and
+  the payload came back as memory from before it; such an advance now fails with
+  `-ENOBUFS`. Well-formed inputs, as the InputBox contract encodes them, decode
+  as before.
+- 963d325: Build the linux-riscv64 prebuild for rv64gc, the instruction set of the
+  Cartesi Machine.
+  
+  The riscv64 cross toolchain of Ubuntu 26.04, now the GitHub runner image,
+  targets the RVA23 profile by default, so an addon built there carried vector
+  instructions the machine traps on with an illegal instruction. The addon is now
+  compiled with `-march=rv64gc`, also when built from source on riscv64, and the
+  release fails if the prebuild targets anything beyond rv64gc.
+
 ## 1.0.0-alpha.3
 
 ### Patch Changes
