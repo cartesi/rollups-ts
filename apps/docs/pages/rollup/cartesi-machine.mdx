@@ -26,7 +26,7 @@ Any of these work with this package: the addon is a Node-API addon built against
 
 ```dockerfile
 FROM --platform=linux/riscv64 cartesi/node:22-noble-slim
-ARG GUEST_TOOLS_VERSION=v0.18.0
+ARG GUEST_TOOLS_VERSION=v0.18.1
 ADD https://github.com/cartesi/machine-guest-tools/releases/download/${GUEST_TOOLS_VERSION}/machine-guest-tools_riscv64.deb /tmp/
 RUN apt-get update \
     && apt-get install -y --no-install-recommends /tmp/machine-guest-tools_riscv64.deb \
@@ -66,19 +66,21 @@ await rollup.run({
 
 ## Trying it locally
 
-The [cartesi-machine emulator](https://github.com/cartesi/machine-emulator) can run your image on your development host and feed it inputs from files:
+The [cartesi-machine emulator](https://github.com/cartesi/machine-emulator) can run your image on your development host and feed it inputs from files. It needs the Cartesi Linux kernel the emulator pins, [`linux-6.18.56-ctsi-1.bin`](https://github.com/cartesi/linux/releases/download/v6.18.56-ctsi-1/linux-6.18.56-ctsi-1.bin) for 0.23:
 
 ```sh
 cartesi-machine \
+  --ram-image=linux-6.18.56-ctsi-1.bin \
+  --ram-length=512Mi \
   --flash-drive=label:root,data_filename:rootfs.ext2 \
-  --cmio-advance-state=input:input-%i.bin,input_index_begin:0,input_index_end:1 \
+  --cmio-advance-state=input:input-%i.bin,input_file_index_begin:0,input_file_index_end:1 \
   --no-revert \
   -- node /opt/app/index.mjs
 ```
 
 Each input file uses the same `EvmAdvance` encoding as the [host mock](/rollup/testing#generating-an-advance-input); outputs and reports are stored to files as the machine emits them.
 
-For a complete, working example — building the rootfs, feeding inputs, verifying outputs byte-for-byte — see the package's own end-to-end test harness: [`packages/rollup/test/machine/`](https://github.com/cartesi/rollups-ts/tree/main/packages/rollup/test/machine).
+For a complete, working example — building the rootfs, feeding inputs, verifying outputs byte-for-byte — see the package's own end-to-end test harness: [`packages/rollup/test/machine/`](https://github.com/cartesi/rollups-ts/tree/prerelease/v2-alpha/packages/rollup/test/machine).
 
 ## Limits to keep in mind
 
