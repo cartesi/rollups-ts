@@ -74,7 +74,6 @@ jobs:
                 include:
                     - os: ubuntu-latest # linux-x64
                     - os: ubuntu-24.04-arm # linux-arm64
-                    - os: macos-15-intel # darwin-x64
                     - os: macos-latest # darwin-arm64
         runs-on: ${{ matrix.os }}
         steps:
