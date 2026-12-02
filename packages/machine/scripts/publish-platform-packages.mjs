@@ -12,7 +12,7 @@
 // otherwise.
 //
 // Auth follows the ambient npm configuration (OIDC trusted publishing in
-// CI; all four platform packages have trusted publishers configured).
+// CI; all three platform packages have trusted publishers configured).
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";

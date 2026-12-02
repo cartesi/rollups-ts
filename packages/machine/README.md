@@ -16,13 +16,13 @@ This is the host side of the Cartesi Machine: it creates, runs, snapshots and in
 
 ## Prebuilt platform packages
 
-Published releases ship prebuilt binaries as per-platform packages (`@cartesi/machine-linux-x64`, `@cartesi/machine-linux-arm64`, `@cartesi/machine-darwin-x64`, `@cartesi/machine-darwin-arm64`), declared as `optionalDependencies` so the package manager installs only the one matching the host. Each contains the N-API addon **and** the `cartesi-jsonrpc-machine` server executable, so `spawn()` works without any toolchain. Resolution order at runtime: a local source build (`build/Release`) wins, then the platform package, and the server binary falls back to the `PATH`.
+Published releases ship prebuilt binaries as per-platform packages (`@cartesi/machine-linux-x64`, `@cartesi/machine-linux-arm64`, `@cartesi/machine-darwin-arm64`), declared as `optionalDependencies` so the package manager installs only the one matching the host. Each contains the N-API addon **and** the `cartesi-jsonrpc-machine` server executable, so `spawn()` works without any toolchain. Resolution order at runtime: a local source build (`build/Release`) wins, then the platform package, and the server binary falls back to the `PATH`.
 
 The `optionalDependencies` are injected at publish time (`scripts/inject-platform-deps.mjs`); the platform packages are assembled per-platform in CI (`scripts/package-platform.mjs`) and published by `scripts/publish-platform-packages.mjs` right before `@cartesi/machine` itself.
 
 ## Build requirements
 
-On platforms without a prebuilt package, the install script compiles the addon from source, which requires:
+On platforms without a prebuilt package (Intel macOS among them), the install script compiles the addon from source, which requires:
 
 - a C++ compiler and the usual node-gyp toolchain;
 - an installed cartesi-machine emulator **0.23.x** distribution providing the C API headers and static libraries: the `machine-emulator` `.deb` from the [official releases](https://github.com/cartesi/machine-emulator/releases) on Debian/Ubuntu, or `brew install cartesi/tap/cartesi-machine-emulator` on macOS. Non-standard locations can be pointed at with the `CARTESI_INC` / `CARTESI_LIB` environment variables.
