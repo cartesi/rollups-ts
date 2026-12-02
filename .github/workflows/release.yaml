@@ -109,7 +109,7 @@ jobs:
         name: prebuild linux-riscv64 (cross)
         needs: detect
         if: needs.detect.outputs.publish-rollup == 'true'
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-24.04
         steps:
             - name: Checkout Repo
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -130,6 +130,11 @@ jobs:
 
             # libcmt bundles the `cmio` ioctl ABI since machine-guest-tools
             # 0.18.0, so the Cartesi Linux headers are no longer needed here.
+            # The Cartesi Machine runs rv64gc. Since Ubuntu 26.04 this cross
+            # toolchain defaults to the RVA23 profile (vector and bitmanip
+            # extensions), and its own runtime objects are built for it, so
+            # the code is compiled with -march=rv64gc and the runner stays on
+            # ubuntu-24.04, whose toolchain is rv64gc throughout.
             - name: Install riscv64 cross toolchain
               run: |
                   sudo apt-get update
@@ -137,7 +142,7 @@ jobs:
 
             - name: Cross-build libcmt (real IO driver)
               working-directory: packages/rollup
-              run: make -C deps/machine-guest-tools/sys-utils/libcmt libcmt TOOLCHAIN_PREFIX=riscv64-linux-gnu-
+              run: make -C deps/machine-guest-tools/sys-utils/libcmt libcmt TOOLCHAIN_PREFIX=riscv64-linux-gnu- CC="riscv64-linux-gnu-gcc -march=rv64gc -mabi=lp64d"
 
             - name: Prebuild riscv64 addon
               env:
@@ -145,6 +150,10 @@ jobs:
                   CXX: riscv64-linux-gnu-g++
                   LIBCMT_LIB: ${{ github.workspace }}/packages/rollup/deps/machine-guest-tools/sys-utils/libcmt/build/riscv64/libcmt.a
               run: pnpm --filter @cartesi/rollup prebuild:native --strip-bin riscv64-linux-gnu-strip --platform linux --arch riscv64
+
+            - name: Check the riscv64 addon targets rv64gc
+              working-directory: packages/rollup
+              run: scripts/check-riscv64-isa.sh prebuilds/linux-riscv64/*.node
 
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
