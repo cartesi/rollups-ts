@@ -1,7 +1,7 @@
 name: ci
 # Test suites of every package, on the platforms the native packages are
-# published for, minus darwin-x64: the release workflow still prebuilds it, but
-# no Intel macOS runner is used here. The suites of @cartesi/machine and
+# published for, minus riscv64: its end-to-end test runs under emulation in the
+# machine workflow. The suites of @cartesi/machine and
 # @cartesi/rollup exercise native addons, so they are platform-specific; the
 # pure TypeScript ones are cheap enough to just run everywhere too.
 on:
