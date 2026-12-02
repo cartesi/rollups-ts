@@ -12,7 +12,7 @@
 # relative to the repository root):
 #
 #   CARTESI_MACHINE="docker run --rm -u $(id -u):$(id -g) -v $PWD:/mnt -w /mnt \
-#     cartesi/machine-emulator:0.21.0 cartesi-machine" test/machine/run.sh
+#     cartesi/machine-emulator:0.23.0 cartesi-machine" test/machine/run.sh
 
 set -euo pipefail
 
@@ -21,16 +21,16 @@ CARTESI_MACHINE=${CARTESI_MACHINE:-cartesi-machine}
 WORK=test/machine/work
 mkdir -p "$WORK"
 
-LINUX_IMAGE_VERSION=v0.21.0
-LINUX_VERSION=6.5.13-ctsi-2
-GUEST_TOOLS_VERSION=v0.18.0
+# the kernel and guest tools cartesi-machine 0.23 pins (its dependencies.lock)
+LINUX_VERSION=6.18.56-ctsi-1
+GUEST_TOOLS_VERSION=v0.18.1
 
 # 1. Cartesi kernel for the emulator
-KERNEL="$WORK/linux-${LINUX_VERSION}-${LINUX_IMAGE_VERSION}.bin"
+KERNEL="$WORK/linux-${LINUX_VERSION}.bin"
 if [ ! -f "$KERNEL" ]; then
     echo "==> downloading Cartesi kernel"
     wget -q -O "$KERNEL" \
-        "https://github.com/cartesi/machine-linux-image/releases/download/${LINUX_IMAGE_VERSION}/linux-${LINUX_VERSION}-${LINUX_IMAGE_VERSION}.bin"
+        "https://github.com/cartesi/linux/releases/download/v${LINUX_VERSION}/linux-${LINUX_VERSION}.bin"
 fi
 
 # 2. cross-build the linux-riscv64 prebuild (mirrors CI)
@@ -91,19 +91,21 @@ node test/machine/encode-inputs.mjs "$WORK"
 echo "==> running cartesi-machine"
 rm -f "$WORK"/input-*-output-*.bin "$WORK"/input-*-report-*.bin \
     "$WORK"/query-report-*.bin "$WORK"/input-*-outputs-merkle-root.bin
+# The command line is the 0.23 one, so fail early on another version.
 # --no-revert: snapshotting is only needed to
 # revert rejected advances and inspects, and this test accepts everything.
-# The output/merkle-root proof patterns are set to the empty string to disable
-# them: this test verifies the output bytes, not their proofs, and otherwise
-# 0.21 would write them to the package root (the cwd). The outputs merkle root
-# itself is still checked against the guest's (check_outputs_merkle_root
-# defaults to true).
+# The output proof pattern is set to the empty string to disable it: this test
+# verifies the output bytes, not their proofs, and otherwise they would be
+# written to the package root (the cwd). The outputs merkle root itself is
+# still checked against the guest's (check_outputs_merkle_root defaults to
+# true).
 $CARTESI_MACHINE \
+    --assert-version=0.23 \
     --no-revert \
     --ram-image="$KERNEL" \
     --ram-length=512Mi \
     --flash-drive=label:root,data_filename:"$WORK/rootfs.ext2" \
-    --cmio-advance-state=input:"$WORK/input-%i.bin",input_index_begin:0,input_index_end:2,output:"$WORK/input-%i-output-%o.bin",report:"$WORK/input-%i-report-%o.bin",outputs_merkle_root:"$WORK/input-%i-outputs-merkle-root.bin",output_proof:,outputs_merkle_root_proof: \
+    --cmio-advance-state=input:"$WORK/input-%i.bin",input_file_index_begin:0,input_file_index_end:2,output:"$WORK/input-%i-output-%o.bin",report:"$WORK/input-%i-report-%o.bin",outputs_merkle_root:"$WORK/input-%i-outputs-merkle-root.bin",output_proof: \
     --cmio-inspect-state=query:"$WORK/query.bin",report:"$WORK/query-report-%o.bin" \
     -- node /opt/dapp/app.mjs
 

@@ -73,5 +73,5 @@ jobs:
             - name: Run end-to-end test inside cartesi-machine
               working-directory: packages/rollup
               run: |
-                  CARTESI_MACHINE="docker run --rm -u $(id -u):$(id -g) -v $PWD:/mnt -w /mnt cartesi/machine-emulator:0.21.0 cartesi-machine" \
+                  CARTESI_MACHINE="docker run --rm -u $(id -u):$(id -g) -v $PWD:/mnt -w /mnt cartesi/machine-emulator:0.23.0 cartesi-machine" \
                   SKIP_PREBUILD=1 test/machine/run.sh
